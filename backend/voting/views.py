@@ -1,5 +1,6 @@
-from django.db import IntegrityError
+from django.db import transaction
 from django.db.models import Count
+from django.db.utils import IntegrityError
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
@@ -54,7 +55,10 @@ class VoteView(APIView):
             )
 
         try:
-            Vote.objects.create(idea=idea, user=request.user)
+            # Savepoint prevents a caught integrity error from breaking
+            # the outer transaction used by Django's TestCase.
+            with transaction.atomic():
+                Vote.objects.create(idea=idea, user=request.user)
         except IntegrityError:
             return Response(
                 {"detail": "You have already voted for this idea."},

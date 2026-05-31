@@ -22,6 +22,7 @@ class IdeaSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "vote_count",
+            "has_voted",
             "created_at",
             "created_by",
         ]
@@ -36,7 +37,7 @@ class IdeaSerializer(serializers.ModelSerializer):
 
     def get_has_voted(self, obj) -> bool:
         request = self.context.get("request")
-        if request and request.user.is_autheniticated:
+        if request and request.user.is_authenticated:
             return obj.votes.filter(user=request.user).exists()
         return False
 
