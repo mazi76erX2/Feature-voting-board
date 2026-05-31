@@ -1,5 +1,5 @@
 from django.contrib.auth.models import User
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -44,7 +44,8 @@ class SingleVotePerUserTest(TestCase):
 
         # DB-level constraint also rejects duplicates directly
         with self.assertRaises(IntegrityError):
-            Vote.objects.create(idea=self.idea, user=self.user)
+            with transaction.atomic():
+                Vote.objects.create(idea=self.idea, user=self.user)
 
         # A different user can vote for the same idea
         self.client.force_authenticate(user=self.other_user)
