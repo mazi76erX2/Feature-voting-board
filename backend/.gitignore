@@ -33,7 +33,6 @@ staticfiles/
 
 # Environment
 .env
-.env.example
 
 # IDEs
 .vscode/
