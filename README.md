@@ -6,9 +6,33 @@ A full-stack feature voting app built with Django + Django REST Framework on the
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.14+
 - Bun 1.0+
-- pip
+- uv
+
+---
+
+## Install tools
+
+If you don’t have uv installed:
+
+```bash
+# macOS (Homebrew)
+brew install uv
+
+# macOS/Linux (official installer)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+If you don’t have Bun installed:
+
+```bash
+# macOS (Homebrew)
+brew install bun
+
+# macOS/Linux/Windows (official installer)
+curl -fsSL https://bun.sh/install | bash
+```
 
 ---
 
@@ -18,11 +42,13 @@ A full-stack feature voting app built with Django + Django REST Framework on the
 
 ```bash
 cd backend
-pip install -r requirements.txt
+uv venv
+source .venv/bin/activate
+uv sync
 
-python manage.py migrate
-python manage.py seed          # creates demo users and sample ideas
-python manage.py runserver     # starts on http://localhost:8000
+uv run python manage.py migrate
+uv run python manage.py seed          # creates demo users and sample ideas
+uv run python manage.py runserver     # starts on http://localhost:8000
 ```
 
 Seeded credentials:
@@ -52,7 +78,7 @@ The Vite dev server proxies all `/api` requests to Django on port 8000. No CORS 
 
 ```bash
 cd backend
-python manage.py test voting --verbosity=2
+uv run python manage.py test voting --verbosity=2
 ```
 
 There is exactly one focused test: `SingleVotePerUserTest.test_single_vote_per_user_per_idea`. It verifies the single-vote-per-user-per-idea rule at both the API level (409 on a duplicate request) and the database level (IntegrityError raised directly by the UniqueConstraint).
@@ -95,7 +121,7 @@ feature-voting-board/
 │   │   ├── tests.py                   # Single focused test
 │   │   └── management/commands/
 │   │       └── seed.py                # Demo users + sample ideas
-│   ├── requirements.txt
+│   ├── pyproject.toml
 │   └── manage.py
 └── frontend/
     ├── src/
